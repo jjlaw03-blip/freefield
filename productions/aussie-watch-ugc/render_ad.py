@@ -354,12 +354,21 @@ def cutout(photo: Path) -> Image.Image:
 
 
 class EndCard:
-    def __init__(self, photo: Path, font: str):
+    """The watch with a light sweep and the name. brand=True is the clean brand version: black like the brand's own
+    pages, the wordmark spaced wide, a hairline and the model, and none of the concept's lines."""
+
+    def __init__(self, photo: Path, font: str, brand: bool = False):
+        self.brand = brand
         y, x = np.mgrid[0:H, 0:W].astype(np.float32)
-        top, bot = np.array([13, 27, 54]) / 255, np.array([3, 6, 14]) / 255
+        if brand:
+            top, bot = np.array([10, 11, 13]) / 255, np.array([2, 2, 3]) / 255
+            tint, spot = np.array([0.11, 0.13, 0.17]), 330
+        else:
+            top, bot = np.array([13, 27, 54]) / 255, np.array([3, 6, 14]) / 255
+            tint, spot = np.array([0.07, 0.25, 0.52]), 300
         bg = top + (bot - top) * (y / H)[..., None]
-        glow = np.exp(-(((x - W / 2) / 300) ** 2 + ((y - 540) / 360) ** 2))[..., None]
-        self.bg = np.clip(bg + glow * np.array([0.07, 0.25, 0.52]), 0, 1).astype(np.float32)
+        glow = np.exp(-(((x - W / 2) / spot) ** 2 + ((y - 540) / 360) ** 2))[..., None]
+        self.bg = np.clip(bg + glow * tint, 0, 1).astype(np.float32)
         w = cutout(photo)
         s = 640 / w.height
         self.watch = w.resize((round(w.width * s), 640), Image.LANCZOS)
@@ -367,8 +376,12 @@ class EndCard:
         sh.putalpha(self.watch.getchannel("A").point(lambda v: v * 0.6))
         self.shadow = sh.filter(ImageFilter.GaussianBlur(20))
 
-        def text(t, size, col, spacing=0):
-            f = ImageFont.truetype(font, size)
+        def weight(name):
+            alt = Path(font).with_name(name)
+            return str(alt) if alt.exists() else font
+
+        def text(t, size, col, spacing=0, face=None):
+            f = ImageFont.truetype(face or font, size)
             d = ImageDraw.Draw(Image.new("RGBA", (1, 1)))
             ws = [d.textlength(c, font=f) for c in t]
             im = Image.new("RGBA", (int(sum(ws) + spacing * len(t)) + 20, size + 30), (0, 0, 0, 0))
@@ -377,10 +390,16 @@ class EndCard:
                 dr.text((xx, 8), c, font=f, fill=col)
                 xx += cw + spacing
             return im
-        self.t1 = text("BELL & ROSS", 30, (210, 225, 245, 255), 9)
-        self.t2 = text("BR 05 CHRONO BLUE", 54, (255, 255, 255, 255), 2)
-        self.t3 = text("Real watch. Fake bloke.", 36, BLUE + (255,))
-        self.t4 = text("Unofficial concept · not affiliated with Bell & Ross", 18, (150, 165, 190, 255))
+        if brand:
+            rule = Image.new("RGBA", (64, 2), (200, 204, 212, 200))
+            self.lines = [(text("BELL & ROSS", 46, (255, 255, 255, 255), 13, weight("InterDisplay-SemiBold.otf")), 978, 0.30),
+                          (rule, 1036, 0.50),
+                          (text("BR 05 CHRONO BLUE", 25, (196, 200, 210, 255), 9, weight("Inter-Medium.otf")), 1072, 0.60)]
+        else:
+            self.lines = [(text("BELL & ROSS", 30, (210, 225, 245, 255), 9), 960, 0.30),
+                          (text("BR 05 CHRONO BLUE", 54, (255, 255, 255, 255), 2), 1010, 0.45),
+                          (text("Real watch. Fake bloke.", 36, BLUE + (255,)), 1092, 0.85),
+                          (text("Unofficial concept · not affiliated with Bell & Ross", 18, (150, 165, 190, 255)), 1222, 0.0)]
 
     def frame(self, t: float, dur: float) -> np.ndarray:
         f = self.bg.copy()
@@ -397,7 +416,7 @@ class EndCard:
             band = np.exp(-(((xx + yy * 0.6) - (-0.3 + 1.6 * p) * (ww + hh * 0.6)) / (ww * 0.09)) ** 2)
             a[..., :3] = np.clip(a[..., :3] + band[..., None] * 0.55, 0, 1)
         f = overlay(f, Image.fromarray((a * 255).astype(np.uint8), "RGBA"), W / 2, 560)
-        for img, y, t0 in ((self.t1, 960, 0.30), (self.t2, 1010, 0.45), (self.t3, 1092, 0.85), (self.t4, 1222, 0.0)):
+        for img, y, t0 in self.lines:
             k = np.clip((t - t0) / 0.3, 0, 1)
             if k > 0:
                 f = overlay(f, img, W / 2, y + 14 * (1 - k) ** 2, alpha=float(k))
@@ -424,6 +443,8 @@ def main() -> None:
     ap.add_argument("--watch", required=True)
     ap.add_argument("--font")
     ap.add_argument("--preview", action="store_true", help="every 5th frame only, for a quick look")
+    ap.add_argument("--brand", action="store_true",
+                    help="the clean brand cut: no label on top, the black brand end card without the concept's lines")
     a = ap.parse_args()
     work, out = Path(a.work), Path(a.out)
     font = font_path(a.font)
@@ -522,7 +543,7 @@ def main() -> None:
 
     # ---- picture
     caps = Captions(font)
-    card = EndCard(Path(a.watch), font)
+    card = EndCard(Path(a.watch), font, brand=a.brand)
     note = Image.new("RGBA", (W, 40), (0, 0, 0, 0))
     ImageDraw.Draw(note).text((W / 2, 20), NOTE, font=ImageFont.truetype(font, 19), fill=(255, 255, 255, 215),
                               anchor="mm", stroke_width=1, stroke_fill=(0, 0, 0, 120))
@@ -591,7 +612,8 @@ def main() -> None:
                     pop = np.clip((lt - start) / 0.12, 0, 1)
                     img_c = caps.phrase([ws[k][1] for k in grp], cur - grp[0])
                     f = overlay(f, img_c, W / 2, H * (0.80 if name == "still" else 0.67), scale=0.86 + 0.14 * (1 - (1 - pop) ** 3), alpha=float(min(1, pop * 2)))
-            f = overlay(f, note, W / 2, 70)
+            if not a.brand:
+                f = overlay(f, note, W / 2, 70)
         enc.stdin.write((f * 255).astype(np.uint8).tobytes())
         if fi % 50 == 0:
             print(f"  frame {fi}/{nframes}", flush=True)

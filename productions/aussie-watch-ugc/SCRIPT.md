@@ -169,7 +169,11 @@ npm run app -- depth-map --file image=work/shots/hero.png --set map=depth --out 
 
 # work/shots/{hero,wrist,still,surf}.png + _depth.png, work/vo/line1..4.wav
 python render_ad.py work out/watch-blokes-final.mp4 --watch br05.png     # numpy, opencv-python, Pillow, ffmpeg
+python render_ad.py work out/watch-blokes-brand.mp4 --watch br05.png --brand
 ```
+
+`--brand` makes the clean cut: no label on top, and a black end card with the wordmark spaced wide, a hairline and
+"BR 05 CHRONO BLUE", without "Real watch. Fake bloke." or the unofficial-concept line.
 
 Look at each composite before the edit. Leftovers of the generated watch (an old crown or pusher) need a patch: one
 was painted out of the still life with OpenCV's inpainting. The sky in the still life's depth map came out nearer than
@@ -208,5 +212,8 @@ The prompts, 768x1280, 8 steps:
   fictional characters, or people who agreed to it.
 - The watch and its name belong to Bell & Ross. The product photo is used only as a reference input. It isn't
   committed here.
-- The ad says it is AI twice: the line "this whole video is a hundred percent AI" and the note on top. Keep both if
-  you post it. Most platforms also want their AI label switched on.
+- The ad says it is AI twice: the line "this whole video is a hundred percent AI" and the note on top. The `--brand`
+  cut drops the note and keeps the line. Most platforms also want their AI label switched on for a realistic made-up
+  person.
+- The `--brand` cut looks like the brand's own ad. Running it as one, or in paid placements, needs Bell & Ross's
+  approval.
