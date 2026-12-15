@@ -80,7 +80,7 @@ def caption_filters(chunks: list[str], t0: float, t1: float, font: Path, tmp: Pa
         f.write_text(text)
         a, b = edges[i], (edges[i + 1] if i < len(chunks) - 1 else 1e9)
         out.append(
-            f"drawtext=fontfile='{esc(font)}':textfile='{esc(f)}':fontsize=58:fontcolor=white:borderw=6:"
+            f"drawtext=fontfile='{esc(font)}':textfile='{esc(f)}':expansion=none:fontsize=58:fontcolor=white:borderw=6:"
             f"bordercolor=black@0.9:x=(w-text_w)/2:y=h*0.64:enable='between(t\\,{a:.3f}\\,{b:.3f})'"
         )
     return out

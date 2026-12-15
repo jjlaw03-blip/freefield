@@ -126,6 +126,82 @@ that folder and run again with another seed, e.g. `SEED_SELFIE=77 bash render-fr
 Open the studio link from the pod's log. Copy the prompts from `render-freefield.sh` into **AI Influencer**, then
 **Character**, **Try-on** and **Speak**, in that order. Then cut the clips with `build.py`, or in CapCut.
 
+### 3. Or on a machine without a GPU
+
+This is the version made in this session, on 4 CPU cores with AMX, 15 GB of RAM and no GPU. LTX-2.5 (22B) can't run
+there, and no Hugging Face token was used, so the gated FLUX 3 Klein was out too. The ad becomes a voice-over cut:
+four stills from Freefield's ungated `z-image`, the real watch put on each, a 2.5D camera move on every still from
+Freefield's `depth-map`, and the edit, sound and end card made in code. His mouth doesn't move: there's no lip sync.
+
+| Step | GPU version | CPU version |
+|---|---|---|
+| The bloke and the b-roll | `ai-influencer`, `character` | Freefield **`z-image`** (Z-Image Turbo), 768x1280, 8 steps: about 14 min an image in bf16. Four shots: selfie, wrist, still life, walk to the surf |
+| Watch on the wrist | `try-on` | `put_watch.py`: the real BR 05 cut from its product photo, scaled, turned, foreshortened and lit to each shot |
+| Camera | `speak` | Freefield **`depth-map`** (MoGe-2, `map=depth`) on each 720x1280 shot, then a dolly, push or slide with parallax |
+| Voice | `speak` (LTX-2.5) | Fish Audio TTS, voice "Laidback Australian Youth" (s3-pro), 268 credits for the four lines |
+| Edit | `build.py` | `render_ad.py`: see below |
+
+`render_ad.py` cuts the four lines tight and lays the shots on them: the selfie on line 1, the wrist then the
+still life on line 2, the surf walk then a punched-in selfie on line 3, the selfie on line 4. Every cut is a whip
+with a punch-in. Each still gets a hand-held sway, a warm grade with a light leak, vignette and grain. Captions come in
+word by word with the spoken word in blue. On "AI" the picture glitches into the end card: the watch on deep blue, a
+light sweep, "BELL & ROSS / BR 05 CHRONO BLUE / Real watch. Fake bloke." The sound is made in code too: a lo-fi house
+bed ducked under the voice, the sea, whooshes on the cuts, a glitch hit, three ticks and a chord on the end card, two-pass
+loudnorm to -14 LUFS. If `work/lipsync/lineN.mp4` clips exist, it uses them for the selfie shots.
+
+```sh
+# backend on CPU (ComfyUI computes in fp32 on CPUs by default; on an AMX CPU, bf16 is ~30x faster:
+# allow it in comfy/model_management.py, should_use_bf16, for the CPU device)
+python tools/local_backend.py setup ~/freefield-comfy
+python tools/local_backend.py download ~/freefield-comfy image && python tools/local_backend.py download ~/freefield-comfy upscale
+python tools/local_backend.py serve ~/freefield-comfy -- --cpu --bf16-unet --bf16-text-enc --bf16-vae
+
+# the four shots (prompts below)
+npm run app -- z-image --set width=768 --set height=1280 --set steps=8 --set seed=2811 --set prompt="…" --out ff/hero
+
+# the real watch on each, then crop 768 -> 720 wide (x 24..744)
+python3 put_watch.py hero.png br05.png hero-w.png  --at 407,1132 --width 108 --angle 39
+python3 put_watch.py wrist.png br05.png wrist-w.png --at 355,720 --width 152 --angle -68
+python3 put_watch.py still.png br05.png still-w.png --at 386,742 --width 268 --angle -85 --squash 0.95 --warm 0.6
+
+# a depth map of each 720x1280 shot, saved as work/shots/<name>_depth.png
+npm run app -- depth-map --file image=work/shots/hero.png --set map=depth --out ff/hero_depth
+
+# work/shots/{hero,wrist,still,surf}.png + _depth.png, work/vo/line1..4.wav
+python render_ad.py work out/watch-blokes-final.mp4 --watch br05.png     # numpy, opencv-python, Pillow, ffmpeg
+```
+
+Look at each composite before the edit. Leftovers of the generated watch (an old crown or pusher) need a patch: one
+was painted out of the still life with OpenCV's inpainting. The sky in the still life's depth map came out nearer than
+the sea, so it was set to the far plane to keep the horizon from tearing.
+
+The prompts, 768x1280, 8 steps:
+
+- **Selfie, seed 2811:** *Vertical smartphone selfie photo taken with the front camera at arm's length. A white
+  Australian man, about 28, sun-bleached messy dirty-blonde surfer hair, light sun tan on fair skin, a few faint
+  freckles, light stubble, blue eyes, an easy cheeky grin with lips closed, looking straight into the lens, head and
+  shoulders centered in the upper half of the frame. Plain white linen shirt, top buttons open. His left hand is raised
+  beside his chest showing a steel chronograph wristwatch with a rounded square case and a blue sunburst dial on a
+  steel bracelet. Behind him a bright Australian beach-house living room at golden hour: white-washed timber walls, a
+  rattan armchair, a surfboard leaning on the wall, big open windows with the ocean. Warm low sunlight on his face.
+  Candid phone photo, slight wide angle, natural skin texture with pores, sharp focus on the face.*
+- **Wrist, seed 62:** *Close-up vertical smartphone photo: a tanned man's left forearm held up close to the phone
+  camera, the back of the wrist facing the lens and filling the middle of the frame, wearing a steel chronograph
+  wristwatch with a rounded square case and a blue sunburst dial on an integrated steel bracelet, the dial sharp and
+  facing the camera. White linen shirt sleeve rolled up, light sun-bleached arm hair. Behind, softly out of focus: a
+  bright beach-house living room at golden hour, white timber walls and big windows with the ocean. Warm low sunlight
+  from the side, candid phone photo, shallow depth of field, natural skin texture.*
+- **Still life, seed 88:** *Vertical close-up smartphone photo of a steel chronograph wristwatch with a rounded square
+  case, four screws on the bezel and a blue sunburst dial on an integrated steel bracelet, lying flat on a weathered
+  grey timber deck railing at golden hour, dial facing up toward the camera, a pair of tortoiseshell sunglasses beside
+  it. The ocean and a beach softly blurred behind, warm low sunlight with long shadows, shallow depth of field, a
+  premium lifestyle product photo.*
+- **Surf, seed 77:** *Vertical smartphone photo from behind and slightly to the side: a man with sun-bleached messy
+  dirty-blonde hair in a white linen shirt with rolled sleeves walks barefoot down a sandy track through beach grass
+  towards the ocean at golden hour, a white surfboard under his right arm, a steel wristwatch on his left wrist
+  catching the light. Warm low sun with a soft lens flare, waves and the sea glowing behind, candid phone photo,
+  natural colors, slight motion.* (His watch is too small here to swap.)
+
 ## Rights and disclosure
 
 - The person is made up, by `ai-influencer`. Freefield's `speak` and `try-on` notes ask for footage of yourself,
