@@ -129,7 +129,7 @@ Open the studio link from the pod's log. Copy the prompts from `render-freefield
 ### 3. Or on a machine without a GPU
 
 This is the version made in this session, on 4 CPU cores with AMX, 15 GB of RAM and no GPU. LTX-2.5 (22B) can't run
-there, and no Hugging Face token was used, so the gated FLUX 3 Klein was out too. The ad becomes a voice-over cut:
+there, and no Hugging Face token was used, so the gated FLUX 3 Klein was out too. The ad is cut from stills:
 four stills from Freefield's ungated `z-image`, the real watch put on each, a 2.5D camera move on every still from
 Freefield's `depth-map`, MuseTalk lip sync on the selfie, and the edit, sound and end card made in code. His mouth
 and jaw move with the words; his head stays still apart from the camera's sway.
