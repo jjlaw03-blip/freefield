@@ -131,7 +131,8 @@ Open the studio link from the pod's log. Copy the prompts from `render-freefield
 This is the version made in this session, on 4 CPU cores with AMX, 15 GB of RAM and no GPU. LTX-2.5 (22B) can't run
 there, and no Hugging Face token was used, so the gated FLUX 3 Klein was out too. The ad becomes a voice-over cut:
 four stills from Freefield's ungated `z-image`, the real watch put on each, a 2.5D camera move on every still from
-Freefield's `depth-map`, and the edit, sound and end card made in code. His mouth doesn't move: there's no lip sync.
+Freefield's `depth-map`, MuseTalk lip sync on the selfie, and the edit, sound and end card made in code. His mouth
+and jaw move with the words; his head stays still apart from the camera's sway.
 
 | Step | GPU version | CPU version |
 |---|---|---|
@@ -139,6 +140,7 @@ Freefield's `depth-map`, and the edit, sound and end card made in code. His mout
 | Watch on the wrist | `try-on` | `put_watch.py`: the real BR 05 cut from its product photo, scaled, turned, foreshortened and lit to each shot |
 | Camera | `speak` | Freefield **`depth-map`** (MoGe-2, `map=depth`) on each 720x1280 shot, then a dolly, push or slide with parallax |
 | Voice | `speak` (LTX-2.5) | Fish Audio TTS, voice "Laidback Australian Youth" (s3-pro), 268 credits for the four lines |
+| Lip sync | `speak` | `lipsync.py`: MuseTalk 1.5 on the selfie still, lines 1, 3 and 4 (line 2 plays over the watch shots), about 0.57 s a frame in bf16 |
 | Edit | `build.py` | `render_ad.py`: see below |
 
 `render_ad.py` cuts the four lines tight and lays the shots on them: the selfie on line 1, the wrist then the
@@ -147,7 +149,7 @@ with a punch-in. Each still gets a hand-held sway, a warm grade with a light lea
 word by word with the spoken word in blue. On "AI" the picture glitches into the end card: the watch on deep blue, a
 light sweep, "BELL & ROSS / BR 05 CHRONO BLUE / Real watch. Fake bloke." The sound is made in code too: a lo-fi house
 bed ducked under the voice, the sea, whooshes on the cuts, a glitch hit, three ticks and a chord on the end card, two-pass
-loudnorm to -14 LUFS. If `work/lipsync/lineN.mp4` clips exist, it uses them for the selfie shots.
+loudnorm to -14 LUFS. It uses `work/lipsync/lineN.mp4` for the selfie shots where they exist.
 
 ```sh
 # backend on CPU (ComfyUI computes in fp32 on CPUs by default; on an AMX CPU, bf16 is ~30x faster:
@@ -169,7 +171,9 @@ npm run app -- depth-map --file image=work/shots/hero.png --set map=depth --out 
 
 # work/shots/{hero,wrist,still,surf}.png + _depth.png, work/vo/line1..4.wav
 python render_ad.py work out/watch-blokes-final.mp4 --watch br05.png     # numpy, opencv-python, Pillow, ffmpeg
-python render_ad.py work out/watch-blokes-brand.mp4 --watch br05.png --brand
+# lip sync, from a MuseTalk checkout with its models (see lipsync.py); then copy the clips to work/lipsync/
+python lipsync.py work/shots/hero.png work/vo/line1.wav ls_line1.mp4 --face 211,335,531,745   # and line3, line4
+python render_ad.py work out/watch-blokes-brand-talking.mp4 --watch br05.png --brand
 ```
 
 `--brand` makes the clean cut: no label on top, and a black end card with the wordmark spaced wide, a hairline and

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Lip-syncs a still portrait to a voice line with MuseTalk 1.5, on CPU, for machines that can't run Freefield's
 `speak` (LTX-2.5 needs a 32 GB GPU). Only the mouth and jaw move. Save the clips as work/lipsync/line1.mp4 … and
-render_ad.py uses them for the selfie shots. Not yet run end to end: the finished cut was made without it.
+render_ad.py uses them for the selfie shots. About 0.57 s a frame on 4 AMX cores, plus a minute to load.
 
     python lipsync.py <portrait.png> <line.wav> <out.mp4> [--face x1,y1,x2,y2] [--fps 25]
 
