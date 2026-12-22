@@ -1,0 +1,252 @@
+{
+  "$schema": "../../schema/app.schema.json",
+  "id": "wan-video",
+  "name": "Wan 2.2 Text to Video",
+  "section": "video",
+  "pack": "video-wan-t2v",
+  "status": "draft",
+  "summary": "Films a clip straight from your words, with no start image (Wan 2.2 T2V 14B, 480p or 720p).",
+  "workflow": "workflow.api.json",
+  "source": {
+    "template": "blueprints/Text to Video (Wan 2.2).json",
+    "comfyui": "0.42.0",
+    "notes": "The 4-step Lightning LoRAs are at strength 0 (a no-op); the fast preset switches them on with the blueprint's own 4-step settings. The default is 20 steps, CFG 3.5, shift 8, as in camera-moves."
+  },
+  "inputs": [
+    {
+      "id": "prompt",
+      "type": "textarea",
+      "label": "What happens in the shot",
+      "required": true,
+      "default": "A lighthouse on a rocky headland at night, rain and heavy waves, the lamp turning slowly, handheld film look",
+      "bind": [
+        {
+          "node": "89",
+          "field": "text"
+        }
+      ]
+    },
+    {
+      "id": "width",
+      "type": "select",
+      "label": "Width",
+      "default": 1280,
+      "options": [
+        {
+          "value": 1280,
+          "label": "1280 px"
+        },
+        {
+          "value": 832,
+          "label": "832 px"
+        },
+        {
+          "value": 720,
+          "label": "720 px"
+        },
+        {
+          "value": 480,
+          "label": "480 px"
+        }
+      ],
+      "bind": [
+        {
+          "node": "74",
+          "field": "width"
+        }
+      ]
+    },
+    {
+      "id": "height",
+      "type": "select",
+      "label": "Height",
+      "default": 720,
+      "options": [
+        {
+          "value": 720,
+          "label": "720 px"
+        },
+        {
+          "value": 480,
+          "label": "480 px"
+        },
+        {
+          "value": 1280,
+          "label": "1280 px"
+        },
+        {
+          "value": 832,
+          "label": "832 px"
+        }
+      ],
+      "bind": [
+        {
+          "node": "74",
+          "field": "height"
+        }
+      ]
+    },
+    {
+      "id": "frames",
+      "type": "select",
+      "label": "Length",
+      "default": 81,
+      "options": [
+        {
+          "value": 49,
+          "label": "3 s"
+        },
+        {
+          "value": 81,
+          "label": "5 s"
+        }
+      ],
+      "bind": [
+        {
+          "node": "74",
+          "field": "length"
+        }
+      ]
+    },
+    {
+      "id": "seed",
+      "type": "seed",
+      "label": "Seed",
+      "default": -1,
+      "help": "-1 picks a random seed",
+      "bind": [
+        {
+          "node": "81",
+          "field": "noise_seed"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "id": "fast",
+      "label": "Fast: 4 steps with the Lightning LoRAs (less motion)",
+      "sets": [
+        {
+          "node": "ff_lora_high",
+          "field": "strength_model",
+          "value": 1.0
+        },
+        {
+          "node": "ff_lora_low",
+          "field": "strength_model",
+          "value": 1.0
+        },
+        {
+          "node": "82",
+          "field": "shift",
+          "value": 5.0
+        },
+        {
+          "node": "86",
+          "field": "shift",
+          "value": 5.0
+        },
+        {
+          "node": "81",
+          "field": "steps",
+          "value": 4
+        },
+        {
+          "node": "81",
+          "field": "cfg",
+          "value": 1.0
+        },
+        {
+          "node": "81",
+          "field": "end_at_step",
+          "value": 2
+        },
+        {
+          "node": "78",
+          "field": "steps",
+          "value": 4
+        },
+        {
+          "node": "78",
+          "field": "cfg",
+          "value": 1.0
+        },
+        {
+          "node": "78",
+          "field": "start_at_step",
+          "value": 2
+        }
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "node": "106",
+      "type": "video",
+      "label": "Video"
+    }
+  ],
+  "models": [
+    {
+      "repo": "Comfy-Org/Wan_2.2_ComfyUI_Repackaged",
+      "file": "split_files/diffusion_models/wan2.2_t2v_high_noise_14B_fp8_scaled.safetensors",
+      "dir": "diffusion_models",
+      "gb": 14.29,
+      "phase": "denoise",
+      "license": "Apache-2.0"
+    },
+    {
+      "repo": "Comfy-Org/Wan_2.2_ComfyUI_Repackaged",
+      "file": "split_files/diffusion_models/wan2.2_t2v_low_noise_14B_fp8_scaled.safetensors",
+      "dir": "diffusion_models",
+      "gb": 14.29,
+      "phase": "denoise2",
+      "license": "Apache-2.0"
+    },
+    {
+      "repo": "Comfy-Org/Wan_2.2_ComfyUI_Repackaged",
+      "file": "split_files/loras/wan2.2_t2v_lightx2v_4steps_lora_v1.1_high_noise.safetensors",
+      "dir": "loras",
+      "gb": 1.23,
+      "phase": "denoise",
+      "license": "Apache-2.0"
+    },
+    {
+      "repo": "Comfy-Org/Wan_2.2_ComfyUI_Repackaged",
+      "file": "split_files/loras/wan2.2_t2v_lightx2v_4steps_lora_v1.1_low_noise.safetensors",
+      "dir": "loras",
+      "gb": 1.23,
+      "phase": "denoise2",
+      "license": "Apache-2.0"
+    },
+    {
+      "repo": "Comfy-Org/Wan_2.2_ComfyUI_Repackaged",
+      "file": "split_files/loras/wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors",
+      "dir": "loras",
+      "gb": 1.23,
+      "phase": "denoise",
+      "license": "Apache-2.0",
+      "optional": true
+    },
+    {
+      "repo": "Comfy-Org/Wan_2.2_ComfyUI_Repackaged",
+      "file": "split_files/loras/wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors",
+      "dir": "loras",
+      "gb": 1.23,
+      "phase": "denoise2",
+      "license": "Apache-2.0",
+      "optional": true
+    }
+  ],
+  "credits": [
+    "Wan 2.2 T2V by Wan-AI, Alibaba (Apache-2.0)",
+    "Lightning LoRAs by lightx2v",
+    "Workflow: ComfyUI official blueprint"
+  ],
+  "test": {
+    "width": 832,
+    "height": 480,
+    "frames": 49
+  }
+}

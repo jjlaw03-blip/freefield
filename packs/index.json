@@ -507,5 +507,14 @@
     "default": false,
     "variant": "lite",
     "of": "video-wan"
+  },
+  "video-wan-t2v": {
+    "apps": [
+      "wan-video"
+    ],
+    "download_gb": 33.5,
+    "needs_hf_token": false,
+    "gated": {},
+    "default": false
   }
 }
