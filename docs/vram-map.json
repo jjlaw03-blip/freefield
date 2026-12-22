@@ -16,47 +16,47 @@
       "tier": 8,
       "full": 5,
       "lite": 57,
-      "offload": 55,
+      "offload": 56,
       "no": 2
     },
     {
       "tier": 12,
       "full": 62,
       "lite": 1,
-      "offload": 54,
+      "offload": 55,
       "no": 2
     },
     {
       "tier": 16,
-      "full": 63,
+      "full": 64,
       "lite": 3,
       "offload": 51,
       "no": 2
     },
     {
       "tier": 24,
-      "full": 73,
+      "full": 74,
       "lite": 38,
       "offload": 8,
       "no": 0
     },
     {
       "tier": 32,
-      "full": 119,
+      "full": 120,
       "lite": 0,
       "offload": 0,
       "no": 0
     },
     {
       "tier": 48,
-      "full": 119,
+      "full": 120,
       "lite": 0,
       "offload": 0,
       "no": 0
     },
     {
       "tier": 80,
-      "full": 119,
+      "full": 120,
       "lite": 0,
       "offload": 0,
       "no": 0
@@ -5111,6 +5111,66 @@
       "measured_on": "L40S · 20261020-133620-l40s"
     },
     {
+      "id": "wan-video-5b",
+      "name": "Wan 2.2 Text to Video (5B)",
+      "section": "video",
+      "pack": "video-wan-5b",
+      "status": "draft",
+      "versions": {
+        "full": {
+          "whole_gb": 18.15,
+          "largest_phase": "denoise",
+          "largest_phase_gb": 10.0
+        }
+      },
+      "tiers": {
+        "8": {
+          "full": "offload"
+        },
+        "12": {
+          "full": "offload"
+        },
+        "16": {
+          "full": "fits"
+        },
+        "24": {
+          "full": "fits"
+        },
+        "32": {
+          "full": "fits"
+        },
+        "48": {
+          "full": "fits"
+        },
+        "80": {
+          "full": "fits"
+        }
+      },
+      "ram_gb": {
+        "full": 27
+      },
+      "measured": null,
+      "whole_gb": 18.15,
+      "phases_gb": {
+        "encode": 6.74,
+        "denoise": 10.0,
+        "denoise2": 0.0,
+        "decode": 1.41,
+        "aux": 0.0
+      },
+      "largest_phase": "denoise",
+      "largest_phase_gb": 10.0,
+      "optional_gb": 0,
+      "biggest_file": {
+        "name": "wan2.2_ti2v_5B_fp16.safetensors",
+        "gb": 10.0
+      },
+      "verdict_24gb": "fits whole",
+      "modal_gpu": "L4 / A10G (24 GB)",
+      "measured_peak_gb": null,
+      "measured_on": null
+    },
+    {
       "id": "sfx",
       "name": "Sound Effects",
       "section": "audio",
@@ -5761,7 +5821,7 @@
       "status": "draft",
       "versions": {
         "full": {
-          "whole_gb": 31.04,
+          "whole_gb": 38.03,
           "largest_phase": "denoise",
           "largest_phase_gb": 15.52
         }
@@ -5790,20 +5850,20 @@
         }
       },
       "ram_gb": {
-        "full": 40
+        "full": 47
       },
       "measured": null,
-      "whole_gb": 31.04,
+      "whole_gb": 38.03,
       "phases_gb": {
-        "encode": 0.0,
+        "encode": 6.74,
         "denoise": 15.52,
         "denoise2": 15.52,
-        "decode": 0.0,
+        "decode": 0.25,
         "aux": 0.0
       },
       "largest_phase": "denoise",
       "largest_phase_gb": 15.52,
-      "optional_gb": 2.46,
+      "optional_gb": 0,
       "biggest_file": {
         "name": "wan2.2_t2v_high_noise_14B_fp8_scaled.safetensors",
         "gb": 14.29

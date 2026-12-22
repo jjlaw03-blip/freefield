@@ -5,7 +5,7 @@ from the Hugging Face Hub; activations are **not** included.
 
 ## By card size
 
-Of the 119 apps that load models. *Lite* is the app's lite version: some of its files swapped for smaller
+Of the 120 apps that load models. *Lite* is the app's lite version: some of its files swapped for smaller
 copies of the same models that ComfyUI loads with the same node ([`lite/README.md`](../lite/README.md)). *RAM*:
 the largest step does not fit, so ComfyUI keeps part of the weights in RAM and moves them in each step; it runs,
 slower, with about the app's weights plus 8 GB of RAM. A video app keeps 4 GB free for
@@ -14,13 +14,13 @@ activations, the others 2.5 GB. These are estimates until the lab runs the app w
 
 | Card | Runs as it is | Runs lite | Needs RAM offload | Failed in the lab |
 |---|---:|---:|---:|---:|
-| 8 GB | 5 | 57 | 55 | 2 |
-| 12 GB | 62 | 1 | 54 | 2 |
-| 16 GB | 63 | 3 | 51 | 2 |
-| 24 GB | 73 | 38 | 8 | 0 |
-| 32 GB | 119 | 0 | 0 | 0 |
-| 48 GB | 119 | 0 | 0 | 0 |
-| 80 GB | 119 | 0 | 0 | 0 |
+| 8 GB | 5 | 57 | 56 | 2 |
+| 12 GB | 62 | 1 | 55 | 2 |
+| 16 GB | 64 | 3 | 51 | 2 |
+| 24 GB | 74 | 38 | 8 | 0 |
+| 32 GB | 120 | 0 | 0 | 0 |
+| 48 GB | 120 | 0 | 0 | 0 |
+| 80 GB | 120 | 0 | 0 | 0 |
 
 ## App by app
 
@@ -100,6 +100,7 @@ needs RAM offload.
 | `z-image` | denoise 6.2 GB | 4.5 GB | RAM | RAM | lite | ✓ | ✓ | ✓ | ✓ | 12.6 GB (H100) |
 | `moss-image` | encode 7.3 GB | — | RAM | RAM | RAM | ✓ | ✓ | ✓ | ✓ | 13.0 GB (L40S) |
 | `music` | encode 9.2 GB | 5.9 GB | RAM | RAM | RAM | ✓ | ✓ | ✓ | ✓ | 37.1 GB (L40S) |
+| `wan-video-5b` | denoise 10.0 GB | — | RAM | RAM | ✓ | ✓ | ✓ | ✓ | ✓ | not measured |
 | `sfx` | encode 10.4 GB | — | RAM | RAM | ✓ | ✓ | ✓ | ✓ | ✓ | 9.2 GB (L40S) |
 | `create-image` | encode 11.6 GB | 11.6 GB | RAM | RAM | RAM | ✓ | ✓ | ✓ | ✓ | 15.4 GB (L40S) |
 | `style-reference` | denoise 13.9 GB | 8.1 GB | RAM | lite | lite | ✓ | ✓ | ✓ | ✓ | 19.8 GB (L40S) |

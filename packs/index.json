@@ -445,6 +445,15 @@
     "default": false,
     "lite": "video-wan-lite"
   },
+  "video-wan-5b": {
+    "apps": [
+      "wan-video-5b"
+    ],
+    "download_gb": 18.15,
+    "needs_hf_token": false,
+    "gated": {},
+    "default": false
+  },
   "video-wan-camera": {
     "apps": [
       "camera-moves"
@@ -512,7 +521,7 @@
     "apps": [
       "wan-video"
     ],
-    "download_gb": 33.5,
+    "download_gb": 38.03,
     "needs_hf_token": false,
     "gated": {},
     "default": false

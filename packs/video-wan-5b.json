@@ -1,0 +1,47 @@
+{
+  "pack": "video-wan-5b",
+  "apps": [
+    "wan-video-5b"
+  ],
+  "download_gb": 18.15,
+  "needs_hf_token": false,
+  "custom_nodes": [],
+  "models": [
+    {
+      "repo": "Comfy-Org/Wan_2.2_ComfyUI_Repackaged",
+      "file": "split_files/diffusion_models/wan2.2_ti2v_5B_fp16.safetensors",
+      "dir": "diffusion_models",
+      "gb": 10.0,
+      "name": "wan2.2_ti2v_5B_fp16.safetensors",
+      "gated": false,
+      "license": "Apache-2.0",
+      "used_by": [
+        "wan-video-5b"
+      ]
+    },
+    {
+      "repo": "Comfy-Org/Wan_2.1_ComfyUI_repackaged",
+      "file": "split_files/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+      "dir": "text_encoders",
+      "gb": 6.74,
+      "name": "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+      "gated": false,
+      "license": "Apache-2.0",
+      "used_by": [
+        "wan-video-5b"
+      ]
+    },
+    {
+      "repo": "Comfy-Org/Wan_2.2_ComfyUI_Repackaged",
+      "file": "split_files/vae/wan2.2_vae.safetensors",
+      "dir": "vae",
+      "gb": 1.41,
+      "name": "wan2.2_vae.safetensors",
+      "gated": false,
+      "license": "Apache-2.0",
+      "used_by": [
+        "wan-video-5b"
+      ]
+    }
+  ]
+}

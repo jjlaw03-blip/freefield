@@ -1,0 +1,151 @@
+{
+  "$schema": "../../schema/app.schema.json",
+  "id": "wan-video-5b",
+  "name": "Wan 2.2 Text to Video (5B)",
+  "section": "video",
+  "pack": "video-wan-5b",
+  "status": "draft",
+  "summary": "Films a clip straight from your words in 720p at 24 fps, on smaller cards (Wan 2.2 TI2V 5B).",
+  "workflow": "workflow.api.json",
+  "source": {
+    "template": "video_wan2_2_5B_ti2v.json",
+    "comfyui": "0.42.0",
+    "notes": "The template's start image is left out: this app is text to video only."
+  },
+  "inputs": [
+    {
+      "id": "prompt",
+      "type": "textarea",
+      "label": "What happens in the shot",
+      "required": true,
+      "default": "A lighthouse on a rocky headland at night, rain and heavy waves, the lamp turning slowly, handheld film look",
+      "bind": [
+        {
+          "node": "6",
+          "field": "text"
+        }
+      ]
+    },
+    {
+      "id": "width",
+      "type": "select",
+      "label": "Width",
+      "default": 1280,
+      "options": [
+        {
+          "value": 1280,
+          "label": "1280 px"
+        },
+        {
+          "value": 704,
+          "label": "704 px"
+        }
+      ],
+      "bind": [
+        {
+          "node": "55",
+          "field": "width"
+        }
+      ]
+    },
+    {
+      "id": "height",
+      "type": "select",
+      "label": "Height",
+      "default": 704,
+      "options": [
+        {
+          "value": 1280,
+          "label": "1280 px"
+        },
+        {
+          "value": 704,
+          "label": "704 px"
+        }
+      ],
+      "bind": [
+        {
+          "node": "55",
+          "field": "height"
+        }
+      ]
+    },
+    {
+      "id": "frames",
+      "type": "select",
+      "label": "Length",
+      "default": 121,
+      "options": [
+        {
+          "value": 73,
+          "label": "3 s"
+        },
+        {
+          "value": 121,
+          "label": "5 s"
+        }
+      ],
+      "bind": [
+        {
+          "node": "55",
+          "field": "length"
+        }
+      ]
+    },
+    {
+      "id": "seed",
+      "type": "seed",
+      "label": "Seed",
+      "default": -1,
+      "help": "-1 picks a random seed",
+      "bind": [
+        {
+          "node": "3",
+          "field": "seed"
+        }
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "node": "58",
+      "type": "video",
+      "label": "Video"
+    }
+  ],
+  "models": [
+    {
+      "repo": "Comfy-Org/Wan_2.2_ComfyUI_Repackaged",
+      "file": "split_files/diffusion_models/wan2.2_ti2v_5B_fp16.safetensors",
+      "dir": "diffusion_models",
+      "gb": 10.0,
+      "phase": "denoise",
+      "license": "Apache-2.0"
+    },
+    {
+      "repo": "Comfy-Org/Wan_2.1_ComfyUI_repackaged",
+      "file": "split_files/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+      "dir": "text_encoders",
+      "gb": 6.74,
+      "phase": "encode",
+      "license": "Apache-2.0"
+    },
+    {
+      "repo": "Comfy-Org/Wan_2.2_ComfyUI_Repackaged",
+      "file": "split_files/vae/wan2.2_vae.safetensors",
+      "dir": "vae",
+      "gb": 1.41,
+      "phase": "decode",
+      "license": "Apache-2.0"
+    }
+  ],
+  "credits": [
+    "Wan 2.2 TI2V 5B by Wan-AI, Alibaba (Apache-2.0)",
+    "Workflow: ComfyUI official template"
+  ],
+  "test": {
+    "width": 704,
+    "height": 704,
+    "frames": 73
+  }
+}
